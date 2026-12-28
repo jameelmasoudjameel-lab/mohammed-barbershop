@@ -128,6 +128,7 @@ function liveApi(){
     book:b=>rpc("book",{p_services:b.service_ids,p_day:b.day,p_start:b.start_min,p_name:b.name,p_phone:b.phone}),
     mine:ids=>rpc("my_bookings",{p_ids:ids}),
     cancel:id=>rpc("cancel_booking",{p_id:id}),
+    token,
     signedIn:async()=>{if(!await token())return false;return q("rpc/is_admin",{method:"POST",body:{},admin:true})},
     async login(email,password){let r;try{r=await auth("password",{email,password})}catch{throw Error("net")}if(!r.ok)throw Error("login");keep(await r.json())},
     logout(){localStorage.removeItem(SK)},

@@ -108,7 +108,9 @@ async function vSettings(){
   ${field("token","(Bot token)",tl.token,'type="password" dir="ltr" autocomplete="off"')}${field("chat_id","(Chat ID)",tl.chat_id,'dir="ltr"')}<button type="button" class="btn soft" data-tgfind>${t("هژمارا من ببینە")}</button><button class="btn">${t("پاشەكەفت بكە و تاقی بكە")}</button></form>
   <div class="two"><a class="btn soft sm" href="index.html">${t("پەرێ كڕیاران")}</a><button class="btn red sm" id="out">${t("دەركەڤە")}</button></div>`;
 }
-const tg=async(token,m,b)=>{const r=await fetch(`https://api.telegram.org/bot${token}/${m}`,b?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)}:{}),j=await r.json();if(!j.ok)throw Error("tg");return j.result};
+const tgToken=v=>(v.match(/\d{6,}:[\w-]{30,}/)||[""])[0];
+const TGERR=e=>t({format:"(Token) یێ دروست نینە. نموونە: 123456789:ABC... هەمیێ كۆپی بكە.",401:"(Telegram) ڤی (Token)ی ناناسیت. وێ ژ (BotFather) دوبارە كۆپی بكە.",404:"(Telegram) ڤی (Token)ی ناناسیت. وێ ژ (BotFather) دوبارە كۆپی بكە.",400:"(Chat ID) خەلەتە. ل (bot)ێ خۆ (Start) بكە، پاشی «هژمارا من ببینە».",403:"(bot) نەشێت نامەیێ بۆ تە بهنێریت. ڤەكە و (Start) بكە.",409:"ئەڤ (bot)ە ل جهەكێ دی كار دكەت. ئێكێ نوی چێكە.",login:"دوبارە بچە ژوور، پاشی هەول بدە."}[e?.message]||ERR.net);
+const tg=async(token,method,b)=>{if(!token)throw Error("format");let r;try{r=await(await fetch("/api/telegram",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+await api.token?.()},body:JSON.stringify({token,method,...b})})).json()}catch{throw Error("net")}if(!r.ok)throw Error(r.code);return r.result};
 
 
 // دەمێن ئێك ڕۆژێ: كار دكەم یان نە، ژ كەنگی هەتا كەنگی، و كیژ دەم نەشێم
@@ -149,13 +151,14 @@ main.onclick=async e=>{
   else if(d.h)editHours(+d.h);
   else if("bell"in d){await Notification.requestPermission();render()}
   else if(b.id==="out"){api.logout();if(DEMO)location.href="index.html";else start()}
-  else if("tgfind"in d){const f=$("#fTg").elements;try{const u=await tg(f.token.value.trim(),"getUpdates"),c=[...u].reverse().map(x=>x.message?.chat).find(Boolean);if(!c)return toast(t("هێشتا چ نامە نینن. (bot)ێ خۆ ڤەكە و (Start) بكە، پاشی دوبارە هەول بدە."));f.chat_id.value=c.id;toast("هاتە دیتن: "+esc(c.first_name||c.title||c.id))}catch{toast(t("(Token) كار ناكەت. وێ ژ (BotFather) دوبارە كۆپی بكە."))}}
+  else if("tgfind"in d){const f=$("#fTg").elements,k=tgToken(f.token.value);try{const u=await tg(k,"getUpdates"),c=[...u].reverse().map(x=>x.message?.chat).find(Boolean);f.token.value=k;if(!c)return toast(t("هێشتا چ نامە نینن. (bot)ێ خۆ ڤەكە و (Start) بكە، پاشی دوبارە هەول بدە."));f.chat_id.value=c.id;toast(t("هاتە دیتن")+": "+esc(c.first_name||c.title||c.id))}catch(e){toast(TGERR(e))}}
 };
 main.onchange=e=>{const k=e.target.dataset.on;if(k!=null){const h=D.hours.find(x=>x.dow==k);act(()=>api.saveHours([{...h,closed:!e.target.checked}]))}};
 main.onsubmit=e=>{
   e.preventDefault();const f=e.target.elements;
   if(e.target.id==="fSet")act(()=>api.saveSettings({name:f.name.value.trim(),tagline:f.tagline.value.trim(),name_ar:f.name_ar.value.trim(),tagline_ar:f.tagline_ar.value.trim(),phone:f.phone.value.trim(),map_url:f.map_url.value.trim(),instagram_url:f.ig.value.trim(),step_min:+f.step.value,horizon_days:+f.hor.value}),t("هاتە پاشەكەفتكرن"));
-  else{const v={token:f.token.value.trim(),chat_id:f.chat_id.value.trim()};act(async()=>{await api.saveTelegram(v);if(v.token&&v.chat_id)try{await tg(v.token,"sendMessage",{chat_id:v.chat_id,text:"✅ "+D.settings.name+": ✓"})}catch{throw Error("tgsend")}}).then(ok=>toast(!ok?t("هاتە پاشەكەفتكرن، بەلێ نامە نەچوو. (Token) و (Chat ID) بپشكنە."):v.token&&v.chat_id?t("نامەیا تاقیكرنێ هاتە هنارتن. (Telegram) ببینە."):t("هاتە پاشەكەفتكرن")))}
+  else{const v={token:tgToken(f.token.value),chat_id:f.chat_id.value.trim()};if(f.token.value.trim()&&!v.token)return toast(TGERR(Error("format")));
+    let bad;act(async()=>{await api.saveTelegram(v);if(v.token&&v.chat_id)try{await tg(v.token,"sendMessage",{chat_id:v.chat_id,text:"✅ "+D.settings.name})}catch(e){bad=e}}).then(ok=>ok&&toast(bad?TGERR(bad):v.token&&v.chat_id?t("نامەیا تاقیكرنێ هاتە هنارتن. (Telegram) ببینە."):t("هاتە پاشەكەفتكرن")))}
 };
 
 let ac;addEventListener("pointerdown",()=>{ac??=new AudioContext()},{once:true});

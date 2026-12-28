@@ -1,5 +1,10 @@
 {
   "name": "mohammed-barbershop",
+  "main": "src/worker.js",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./public" }
+  "assets": { "directory": "./public", "binding": "ASSETS" },
+  "vars": {
+    "SUPABASE_URL": "https://zxvjznfdczetbbxdjiwh.supabase.co",
+    "SUPABASE_KEY": "sb_publishable_vDrk21BCPdpvC8KYeWU5Kg_PcPBpgr_"
+  }
 }
