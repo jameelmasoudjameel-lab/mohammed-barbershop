@@ -29,7 +29,7 @@ async function render(){
   $("#nav").innerHTML=Object.entries(TABS).map(([k,[x,p]])=>`<button role="tab" data-tab="${k}" aria-selected="${tab===k}">${svg(p)}<span>${t(x)}</span></button>`).join("");
   const html=await({day:vDay,stats:vStats,services:vServices,hours:vHours,settings:vSettings})[tab]();
   const top=tab==="day"?await nextUp():"";
-  $("#ahead").innerHTML=`<div class="adh"><img class="logo" src="logo.png" alt="Mohammed Barbershop">${langSwitch()}</div><h1 class="ttl">${tab==="day"?longDay(today()):t(TABS[tab][0])}</h1>`;
+  $("#ahead").innerHTML=`<div class="adh"><img class="logo" src="logo.svg" alt="Mohammed Barbershop">${langSwitch()}</div><h1 class="ttl">${tab==="day"?longDay(today()):t(TABS[tab][0])}</h1>`;
   main.innerHTML=top+html;
 }
 let nextB=null;
