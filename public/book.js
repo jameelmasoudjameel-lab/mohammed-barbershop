@@ -2,25 +2,24 @@
 let D,mine=[],doneB=null;
 const MK="barber-mine",saved=()=>{try{return JSON.parse(localStorage.getItem(MK))||[]}catch{return[]}},save=v=>{try{localStorage.setItem(MK,JSON.stringify(v))}catch{}};
 $("#demo").hidden=!DEMO;
-const view=v=>{for(const k of["home","flow","done"])$("#"+k).hidden=k!==v;$("meta[name=theme-color]").content=v==="home"?"#1f1f1f":"#f2f2f2";scrollTo(0,0)};
+const view=v=>{for(const k of["home","flow","done"])$("#"+k).hidden=k!==v;$("meta[name=theme-color]").content="#f2f2f2";scrollTo(0,0)};
 const flow=makeFlow($("#flow"),{extra:tickets,onExit:()=>goHome(),onDone:async b=>{save([...saved(),b.id]);doneB=b;drawDone();view("done");await loadMine().catch(()=>{})}});
 const goHome=()=>{doneB=null;drawHome();view("home");requestAnimationFrame(()=>drawHome.start?.())},book=o=>{flow.open(o);view("flow")};
 async function loadMine(){const ids=saved();mine=ids.length?await api.mine(ids):[];save(mine.map(b=>b.id))}
 function tickets(){return mine.map(b=>`<div class="ticket"><div><small>${t("ژڤانێ تە")}</small><b>${longDay(b.day)}</b><p>${esc(svcNames(b,D))}</p></div><strong>${time(b.start_min)}</strong><button type="button" data-x="${b.id}">${t("ژڤانی هەلوەشینە")}</button></div>`).join("")}
-// پەرێ دەستپێكێ: وێنەیێ پشتێ ل دویڤ سلایدێ دهێتە گوهۆڕین
-let slideAt=0,slideT;
+// پەرێ دەستپێكێ: زمان، لۆگۆ، سلایدا خزمەتان، دوگما گرتنێ و پەیوەندی
+let slideAt=1,slideT;
 function drawHome(){
   const s=D.settings,web=u=>/^https:\/\//.test(u||""),l=D.services.filter(x=>x.active).sort((a,b)=>a.sort-b.sort);document.title=inLang(s);
-  $("#home").innerHTML=`<div class="bgs" aria-hidden="true">${l.map(x=>`<div>${ART.bg(x.icon)}</div>`).join("")}</div>
-  <header class="htop"><div class="hbar"><nav>${s.phone?`<a href="tel:${esc(cleanPhone(s.phone))}" aria-label="${esc(s.phone)}">${I.tel}</a>`:""}${web(s.map_url)?`<a href="${esc(s.map_url)}" target="_blank" rel="noopener" aria-label="${t("جهێ مە")} (Google Maps)">${I.pin}</a>`:""}${web(s.instagram_url)?`<a href="${esc(s.instagram_url)}" target="_blank" rel="noopener" aria-label="Instagram">${I.insta}</a>`:""}</nav>${langBtn()}</div>
-  <img src="logo.png" alt="Mohammed Barbershop"><h1><i></i>${esc(inLang(s))}<i></i></h1></header>
-  <div class="slider" id="slider" tabindex="0" aria-label="${t("خزمەتێن مە")}">${l.map((x,i)=>`<button data-slide="${i}" data-id="${x.id}" aria-label="${esc(inLang(x))}">${ART.icon(x.icon)}</button>`).join("")}</div>
+  $("#home").innerHTML=`${langSwitch()}<h1><img src="logo.png" alt="${esc(inLang(s))}"></h1>
+  <div class="slider" id="slider" tabindex="0" aria-label="${t("خزمەتێن مە")}">${l.map((x,i)=>`<button data-slide="${i}" data-id="${x.id}" aria-label="${esc(inLang(x))}">${ART.slide(x.icon)}</button>`).join("")}</div>
   <div class="cap2" id="cap"></div><div class="dots" id="dots" aria-hidden="true">${l.map(()=>"<i></i>").join("")}</div>
-  <div class="hgo"><button class="btn go" data-book>${t("ژڤانەكی بگرە")}<i>${I.arrow}</i></button></div>`;
-  const sl=$("#slider"),cs=[...sl.children],bgs=$$(".bgs div"),dots=$$("#dots i");let cur=-1,q;
+  <button class="btn hbook" data-book>${t("ژڤانەكی بگرە")}</button>
+  <nav class="ct">${s.phone?`<a href="tel:${esc(cleanPhone(s.phone))}">${I.tel}${t("پەیوەندی")}</a>`:""}${web(s.map_url)?`<a href="${esc(s.map_url)}" target="_blank" rel="noopener">${I.pin}${t("جهـ")}</a>`:""}${web(s.instagram_url)?`<a href="${esc(s.instagram_url)}" target="_blank" rel="noopener">${I.insta}<span lang="en">Instagram</span></a>`:""}</nav>`;
+  const sl=$("#slider"),cs=[...sl.children],dots=$$("#dots i");let cur=-1,q;
   const go=(i,how="smooth")=>{const r=sl.getBoundingClientRect(),c=cs[i].getBoundingClientRect();sl.scrollBy({left:c.left+c.width/2-r.left-r.width/2,behavior:how})};
   const paint=()=>{const r=sl.getBoundingClientRect();if(!r.width)return;let best=0,bd=9;cs.forEach((e,i)=>{const w=e.offsetWidth,off=(e.getBoundingClientRect().left+e.getBoundingClientRect().width/2-r.left-r.width/2)/w,k=Math.max(-1,Math.min(1,off));e.style.setProperty("--d",k.toFixed(3));e.style.setProperty("--k",Math.abs(k).toFixed(3));if(Math.abs(off)<bd){bd=Math.abs(off);best=i}});
-    if(best!==cur){cur=slideAt=best;bgs.forEach((e,i)=>e.classList.toggle("on",i===best));dots.forEach((e,i)=>e.classList.toggle("on",i===best));$("#cap").innerHTML=`<b>${esc(inLang(l[best]))}</b>`}};
+    if(best!==cur){cur=slideAt=best;dots.forEach((e,i)=>e.classList.toggle("on",i===best));$("#cap").innerHTML=`<b>${esc(inLang(l[best]))}</b>`}};
   sl.onscroll=()=>{q??=requestAnimationFrame(()=>{q=null;paint()})};
   drawHome.go=go;drawHome.start=()=>{if(!cs.length)return;if(slideAt>=cs.length)slideAt=0;go(slideAt,"instant");paint();clearInterval(slideT);
     if(!matchMedia("(prefers-reduced-motion:reduce)").matches)slideT=setInterval(()=>{if(document.hidden||$("#home").hidden)return;go((cur+1)%cs.length)},4200)};
