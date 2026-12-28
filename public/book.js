@@ -3,7 +3,6 @@ let D,mine=[],doneB=null;
 // ژڤانێن ڤێ مۆبایلێ ل سەر ئامیری دمینن هەتا دەمێ وان خلاس دبیت یان دهێنە هەلوەشاندن
 const MK="barber-mine",saved=()=>{try{return(JSON.parse(localStorage.getItem(MK))||[]).map(x=>typeof x==="string"?{id:x}:x)}catch{return[]}},save=v=>{try{localStorage.setItem(MK,JSON.stringify(v))}catch{}};
 const ended=b=>b.day<today()||b.day===today()&&b.start_min+(b.dur_min||30)<=nowMin();
-const COVER="img/cover-4.webp";
 const V2=()=>D.settings.content!=null;
 $("#demo").hidden=!DEMO;
 const view=v=>{for(const k of["home","flow","done"])$("#"+k).hidden=k!==v;$("meta[name=theme-color]").content=v==="home"?"#1a1614":"#f2f2f2";scrollTo(0,0)};
@@ -30,7 +29,7 @@ const ticket=b=>b.status==="cancelled"?`<article class="tk" data-k="${b.id}"><p 
 function drawHome(anim){
   const s=D.settings,web=u=>/^https:\/\//.test(u||""),act=mine.filter(b=>b.status!=="cancelled").length;document.title=inLang(s);
   const el=$("#home");if(anim){el.className="";void el.offsetWidth;el.className="in"}
-  morph(el,`<img class="cv" data-k="cv" src="${ART.own(CT.cover)?esc(CT.cover):COVER}" alt="" fetchpriority="high" decoding="sync"><header>${langSwitch()}<nav>${s.phone?`<a href="tel:${esc(cleanPhone(s.phone))}" aria-label="${t("پەیوەندی")}">${I.tel}</a>`:""}${web(s.map_url)?`<a href="${esc(s.map_url)}" target="_blank" rel="noopener" aria-label="${t("جهـ")}">${I.pin}</a>`:""}${web(s.instagram_url)?`<a href="${esc(s.instagram_url)}" target="_blank" rel="noopener" aria-label="Instagram">${I.insta}</a>`:""}</nav></header>
+  morph(el,`<img class="cv" data-k="cv" src="${cvSrc(CT)}" style="${cvStyle(CT)}" alt="" fetchpriority="high" decoding="sync"><header>${langSwitch()}<nav>${s.phone?`<a href="tel:${esc(cleanPhone(s.phone))}" aria-label="${t("پەیوەندی")}">${I.tel}</a>`:""}${web(s.map_url)?`<a href="${esc(s.map_url)}" target="_blank" rel="noopener" aria-label="${t("جهـ")}">${I.pin}</a>`:""}${web(s.instagram_url)?`<a href="${esc(s.instagram_url)}" target="_blank" rel="noopener" aria-label="Instagram">${I.insta}</a>`:""}</nav></header>
   <h1 class="vh">${esc(inLang(s))}</h1>
   ${mine.length?`<div class="tks${mine.length>1?" many":""}">${mine.map(ticket).join("")}</div>`:`<div class="cl"><b>${t("بخێر هاتی")}</b><span>${t("دەمێ ب دلێ خۆ هەلبژێرە،")}<br>${t("كورسیا تە یا ئامادەیە.")}</span></div>`}
   ${act<3?`<button class="btn" data-book>${t(act?"ژڤانەكێ دی بگرە":"ژڤانەكی بگرە")}</button>`:""}`);

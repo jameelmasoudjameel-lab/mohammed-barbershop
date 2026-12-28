@@ -6,9 +6,13 @@ let lang=(()=>{try{return localStorage.getItem("barber-lang")==="ar"?"ar":"ku"}c
 // CT: ناڤەرۆكا سەرتراش ژ داشبۆردی دگوهۆڕیت: نڤیسین، بەش، وێنێ بەرگی و ڕەنگ
 let CT={};
 const clean=v=>String(v).replace(/[<>&"]/g,""),dflt=(k,l)=>l==="ar"?AR[k]??(console.warn("AR?",k),k):k;
-const t=k=>{const o=CT.texts?.[k]?.[lang];return o?clean(o):dflt(k,lang)};
+// داشبۆرد نڤیسینێن خۆ یێن جێگیر هەنە: گوهۆڕینا نڤیسینێن سایتی كارتێكرنێ ل وێ ناكەت
+const BARBER=!!document.getElementById("app");
+const t=k=>{const o=BARBER?null:CT.texts?.[k]?.[lang];return o?clean(o):dflt(k,lang)};
 const COLORS=["#cb1b2b","#8a5a12","#1c6b4a","#1d4f91","#5b2a86","#1f1f1f"];
 function setContent(s){CT=s?.content||{};const c=COLORS.includes(CT.color)?CT.color:COLORS[0];document.documentElement.style.setProperty("--red",c)}
+// جهـ و مەزناهیا وێنێ بەرگی
+const COVER="img/cover-4.webp",cvSrc=c=>ART.own(c.cover)?esc(c.cover):COVER,cvStyle=c=>{const p=c.pos||{},q=(v,d,a,b)=>Math.min(b,Math.max(a,Number.isFinite(+v)&&v!=null?+v:d)),x=q(p.x,c.cover?50:0,0,100),y=q(p.y,c.cover?30:0,0,100);return `object-position:${x}% ${y}%;transform-origin:${x}% ${y}%;transform:scale(${q(p.z,1,1,2.5)})`};
 const calm=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
 // گوهۆڕین بێ (flicker): بتنێ ئەو پارچە دهێنە نویكرن یێن گوهۆڕین تێدا هەین
 function morph(el,html){const x=document.createElement("template");x.innerHTML=html;syncKids(el,x.content)}
@@ -30,11 +34,12 @@ function syncKids(a,b){
 }
 const DOW=[0,1,2,3,4,5,6], WEEK=[6,0,1,2,3,4,5];
 const dn=k=>t(["ئێكشەمبی","دووشەمبی","سێشەمبی","چارشەمبی","پێنجشەمبی","ئەینی","شەمبی"][k]);
+const sdn=k=>dn(k).slice(0,lang==="ar"?9:5).replace(/شەمبی$|شەم$|شە$|ش$/,"")||dn(k);
 const money=v=>`<span class="cash">${n(Number(v||0).toLocaleString("en-US"))} د.ع</span>`;
 const mins=m=>n(m)+" "+t("خولەك");
 const langSwitch=()=>`<div class="lang" role="group" aria-label="Language"><button type="button" data-lang="ku" aria-pressed="${lang==="ku"}">كوردی</button><button type="button" data-lang="ar" aria-pressed="${lang==="ar"}">عربي</button></div>`;
 const langBtn=()=>`<button type="button" class="lbtn" data-lang="${lang==="ku"?"ar":"ku"}">${lang==="ku"?"عربي":"كوردی"}</button>`;
-function applyLang(){document.documentElement.lang=lang==="ar"?"ar":"ku-Arab-IQ";$$("[data-t]").forEach(e=>e.textContent=t(e.dataset.t));$$("[data-langbox]").forEach(e=>e.innerHTML=langSwitch())}
+function applyLang(){document.documentElement.lang=lang==="ar"?"ar":"ku-Arab-IQ";$$("[data-t]").forEach(e=>e.textContent=t(e.dataset.t));$$("[data-lbtn]").forEach(e=>{e.dataset.lang=lang==="ku"?"ar":"ku";e.textContent=lang==="ku"?"عربي":"كوردی"});$$("[data-langbox]").forEach(e=>e.innerHTML=langSwitch())}
 document.addEventListener("click",e=>{const l=e.target.closest?.("[data-lang]")?.dataset.lang;if(l&&l!==lang){lang=l;try{localStorage.setItem("barber-lang",l)}catch{}applyLang();window.rerender?.()}});
 addEventListener("storage",e=>{if(e.key==="barber-lang"){lang=e.newValue==="ar"?"ar":"ku";applyLang();window.rerender?.()}});
 const inLang=(o,k="name")=>lang==="ar"&&o[k+"_ar"]||o[k]||"";
@@ -58,12 +63,12 @@ const cleanPhone=v=>v.replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).replace(/[۰-�
 const intl=p=>p.replace(/^\+|^00/,"").replace(/^0/,"964");
 function ask(text,yes){return new Promise(r=>{const d=document.createElement("dialog");d.innerHTML=`<form method="dialog"><p class="q">${esc(text)}</p><div class="two"><button class="btn red" value="y">${esc(yes)}</button><button class="btn soft" value="">${t("نەخێر")}</button></div></form>`;d.onclose=()=>{d.remove();r(d.returnValue==="y")};document.body.append(d);d.showModal()})}
 let toastT;
-function toast(html,go){$(".toast")?.remove();const b=document.createElement("button");b.className="toast";b.setAttribute("role","status");b.innerHTML=html;b.onclick=()=>{b.remove();go?.()};document.body.append(b);clearTimeout(toastT);toastT=setTimeout(()=>b.remove(),go?12000:4000)}
+function toast(html,go){$(".toast")?.remove();const b=document.createElement("button");b.className="toast";b.setAttribute("role","status");b.innerHTML=html;b.onclick=()=>{b.remove();go?.()};($$("dialog[open]").at(-1)||document.body).append(b);clearTimeout(toastT);toastT=setTimeout(()=>b.remove(),go?7000:3000)}
 
 // ژمارا موبایلێ یا عیراقێ: 07 + 9 ژمارە. ژمارێن دەستكرد (وەك 0750 000 0000 یان 0750 123 4567) ناهێنە وەرگرتن
 const iqPhone=v=>{const p="0"+cleanPhone(v).replace(/^(\+|00)?964/,"").replace(/^0+/,"");if(!/^07[3-9]\d{8}$/.test(p))return"";const b=p.slice(4);
   return /(\d)\1{4}/.test(b)||"01234567890".includes(b)||"9876543210".includes(b)||new Set(b).size<3?"":p};
-const ERR={fake:"ئەڤ ژمارە یا ڕاستی دیار نابیت. ژمارا خۆ یا موبایلێ بنڤیسە.",taken:"ئەڤ دەمە نوكە هاتە گرتن. دەمەكێ دی هەلبژێرە.",past:"ئەڤ دەمە یێ بۆری. دەمەكێ دی هەلبژێرە.",closed:"سەرتراشخانە د ڤی دەمی دا یا گرتیە. دەمەكێ دی هەلبژێرە.",phone:"ژمارا موبایلێ یا دروست نینە. دڤێت 11 ژمارە بن و ب 07 دەست پێ بكەت.",name:"ناڤێ خۆ بنڤیسە.",many:"ب ڤێ ژمارێ 3 ژڤانێن ڤەكری هەنە. ئێكێ ژ وان هەلوەشینە پاشی یێ نوی بگرە.",service:"ئەڤ خزمەتە نوكە بەردەست نینە.",note:"ئەگەرێ هەلوەشاندنێ بنڤیسە.",gone:"ئەڤ ژڤانە نوكە ناهێتە هەلوەشاندن.",mix:"ئەڤ خزمەتە پێكڤە ناهێنە گرتن.",login:"(Email) یان (password) یا خەلەتە.",net:"پەیوەندی چێ نەبوو. ئینتەرنێتێ بپشكنە و دوبارە هەول بدە."};
+const ERR={fake:"ئەڤ ژمارە یا ڕاستی دیار نابیت. ژمارا خۆ یا موبایلێ بنڤیسە.",taken:"ئەڤ دەمە نوكە هاتە گرتن. دەمەكێ دی هەلبژێرە.",past:"ئەڤ دەمە یێ بۆری. دەمەكێ دی هەلبژێرە.",closed:"سەرتراشخانە د ڤی دەمی دا یا گرتیە. دەمەكێ دی هەلبژێرە.",phone:"ژمارا موبایلێ یا دروست نینە. دڤێت 11 ژمارە بن و ب 07 دەست پێ بكەت.",name:"ناڤێ خۆ بنڤیسە.",many:"ب ڤێ ژمارێ 3 ژڤانێن ڤەكری هەنە. ئێكێ ژ وان هەلوەشینە پاشی یێ نوی بگرە.",service:"ئەڤ خزمەتە نوكە بەردەست نینە.",note:"ئەگەرێ هەلوەشاندنێ بنڤیسە.",gone:"ئەڤ ژڤانە نوكە ناهێتە هەلوەشاندن.",mix:"ئەڤ خزمەتە پێكڤە ناهێنە گرتن.",login:"ناڤێ بكارئینەری یان (Password) یێ خەلەتە.",weak_password:"(Password) یێ لاوازە. ئێكێ درێژتر بنڤیسە.",same_password:"(Password)ێ نوی دڤێت یێ جودا بیت.",net:"پەیوەندی چێ نەبوو. ئینتەرنێتێ بپشكنە و دوبارە هەول بدە."};
 const errText=e=>t(ERR[e?.message]||ERR.net);
 
 // دەمێن ڤالا یێن ڕۆژەكێ
@@ -114,7 +119,7 @@ function calendar(month,sel,lo,hi,info){
   const cells=Array.from({length:len},(_,i)=>{const d=addDays(first,i),q=info(d);
     return `<button type="button" class="${q.c}${d===today()?" now":""}" data-day="${d}" ${q.dis?"disabled":""} aria-pressed="${d===sel}" aria-label="${dn(dow(d))} ${i+1}${q.l?"، "+q.l:""}"><b>${i+1}</b>${q.s?`<small>${q.s}</small>`:""}</button>`}).join("");
   return `<div class="cal"><header><button type="button" class="ic" data-mon="-1" aria-label="${t("هەیڤا بۆری")}" ${month<=lo.slice(0,7)?"disabled":""}>${I.prev}</button><h2>${t(MONTHS[m-1])} ${n(y)}</h2><button type="button" class="ic" data-mon="1" aria-label="${t("هەیڤا بهێت")}" ${month>=hi.slice(0,7)?"disabled":""}>${I.next}</button></header>
-  <div class="wd" aria-hidden="true">${WEEK.map(k=>`<span>${dn(k).slice(0,lang==="ar"?9:5).replace(/شەمبی$|شەم$|شە$|ش$/,"")||dn(k)}</span>`).join("")}</div><div class="grid">${"<i></i>".repeat(pad)}${cells}</div></div>`;
+  <div class="wd" aria-hidden="true">${WEEK.map(k=>`<span>${sdn(k)}</span>`).join("")}</div><div class="grid">${"<i></i>".repeat(pad)}${cells}</div></div>`;
 }
 // كالێندەرێ كڕیاری: ژ ڤێ حەفتیێ دەست پێ دكەت، بێ ڕۆژێن بۆری یێن هەیڤێ
 function rolling(sel,hi,info){
@@ -123,7 +128,7 @@ function rolling(sel,hi,info){
     out.push(`<button type="button" class="${q.c}${d===today()?" now":""}" data-day="${d}" ${q.dis?"disabled":""} aria-pressed="${d===sel}" aria-label="${dn(dow(d))} ${i} ${m}${q.l?"، "+q.l:""}"><b>${i}</b></button>`);d=addDays(d,1)}
   const x=today().slice(0,7),y=hi.slice(0,7),nm=k=>t(MONTHS[+k.slice(5)-1]);
   return `<div class="cal cust"><header class="mid"><h2>${x===y?nm(x):nm(x)+" و "+nm(shiftMonth(x,1))}</h2></header>
-  <div class="wd" aria-hidden="true">${WEEK.map(k=>`<span>${dn(k).slice(0,lang==="ar"?9:5).replace(/شەمبی$|شەم$|شە$|ش$/,"")||dn(k)}</span>`).join("")}</div><div class="grid">${out.join("")}</div></div>`;
+  <div class="wd" aria-hidden="true">${WEEK.map(k=>`<span>${sdn(k)}</span>`).join("")}</div><div class="grid">${out.join("")}</div></div>`;
 }
 const shiftMonth=(mo,k)=>{const[y,m]=mo.split("-").map(Number);return new Date(Date.UTC(y,m-1+k,1)).toISOString().slice(0,7)};
 
@@ -163,15 +168,21 @@ function liveApi(){
     book:b=>rpc("book",{p_services:b.service_ids,p_day:b.day,p_start:b.start_min,p_name:b.name,p_phone:b.phone}),
     mine:ids=>rpc("my_bookings",{p_ids:ids}),
     cancel:(id,note)=>rpc("cancel_booking",note==null?{p_id:id}:{p_id:id,p_note:note}),
-    cancelled:t=>q(`bookings?select=*&status=eq.cancelled&cancelled_at=gt.${encodeURIComponent(t)}&order=cancelled_at.desc&limit=20`,A),
+    cancelled:t=>q(`bookings?select=*&status=eq.cancelled&note=neq.&cancelled_at=gt.${encodeURIComponent(t)}&order=cancelled_at.desc&limit=20`,A),
     async upload(blob){const k=Date.now()+".jpg",r=await fetch(`${U}/storage/v1/object/photos/${k}`,{method:"POST",headers:{apikey:K,Authorization:"Bearer "+await token(),"Content-Type":"image/jpeg","Cache-Control":"max-age=31536000"},body:blob}).catch(()=>{throw Error("net")});if(!r.ok)throw Error("net");return `${U}/storage/v1/object/public/photos/${k}`},
     token,
     signedIn:async()=>{if(!await token())return false;return q("rpc/is_admin",{method:"POST",body:{},admin:true})},
-    async login(email,password){let r;try{r=await auth("password",{email,password})}catch{throw Error("net")}if(!r.ok)throw Error("login");keep(await r.json())},
+    history:(kind,off)=>q(`bookings?select=*&source=neq.block${kind==="off"?"&status=eq.cancelled&order=cancelled_at.desc.nullslast,created_at.desc":(kind==="on"?"&status=neq.cancelled":"")+"&order=created_at.desc"}&limit=30&offset=${off}`,A),
+    async past(a,b){const out=[];for(let i=0;;i+=1000){const l=await q(`bookings?select=id,day,start_min,dur_min,price,status,source,service_ids&day=gte.${a}&day=lte.${b}&status=neq.cancelled&source=neq.block&order=id&limit=1000&offset=${i}`,A);out.push(...l);if(l.length<1000)return out}},
+    email(){try{return JSON.parse(decodeURIComponent(escape(atob(sess().a.split(".")[1].replace(/-/g,"+").replace(/_/g,"/"))))).email}catch{return""}},
+    username:()=>q("rpc/my_username",{method:"POST",body:{},...A}),
+    setUsername:u=>q("rpc/set_username",{method:"POST",body:{p_username:u},...A}),
+    async setPassword(now,next){let r;try{r=await fetch(U+"/auth/v1/user",{method:"PUT",headers:{apikey:K,Authorization:"Bearer "+await token(),"Content-Type":"application/json"},body:JSON.stringify({password:next,current_password:now})})}catch{throw Error("net")}if(!r.ok){const j=await r.json().catch(()=>({}));throw Error(["weak_password","same_password"].includes(j.error_code)?j.error_code:"net")}},
+    async login(email,password){let r;if(!email.includes("@")){try{email=await rpc("login_email",{p_username:email.toLowerCase()})}catch(e){throw Error(e.message==="net"?"net":"login")}if(!email)throw Error("login")}try{r=await auth("password",{email,password})}catch{throw Error("net")}if(!r.ok)throw Error("login");keep(await r.json())},
     logout(){localStorage.removeItem(SK)},
     bookings:(a,b)=>q(`bookings?select=*&day=gte.${a}&day=lte.${b}&status=neq.cancelled&order=day,start_min`,A),
     fresh:t=>q(`bookings?select=*&source=eq.web&status=neq.cancelled&created_at=gt.${encodeURIComponent(t)}&order=created_at`,A),
-    status:(id,status)=>q("bookings?id=eq."+id,{method:"PATCH",body:{status},...A}),
+    status:(id,status)=>q("bookings?id=eq."+id,{method:"PATCH",body:status==="cancelled"?{status,cancelled_at:new Date().toISOString()}:{status},...A}),
     add:async b=>(await q("bookings",{method:"POST",body:b,prefer:"return=representation",...A}))[0],
     saveService:s=>s.id?q("services?id=eq."+s.id,{method:"PATCH",body:s,...A}):q("services",{method:"POST",body:s,...A}),
     delService:id=>q("services?id=eq."+id,{method:"DELETE",...A}),
@@ -186,7 +197,7 @@ function liveApi(){
 }
 
 function demoApi(){
-  const KEY="barber-demo-12";
+  const KEY="barber-demo-13";
   const id=()=>crypto.randomUUID?.()||String(Math.random()).slice(2);
   function seed(){
     const services=[["پرچ","قص شعر",10000,30,"cut","main"],["رهـ","لحية",5000,15,"beard","main"],["پاقژكرنا سەروچاڤا","تنظيف الوجه",10000,30,"face","main"],["قەلەمكرنا پرچ و رهـ","تحديد الشعر واللحية",5000,15,"line","main",true],["پرچێ زارۆكان","قص شعر أطفال",7000,30,"kid","kid"],["خزمەتا زاڤای","تجهيز العريس",50000,90,"groom","groom"],["فیركرنا پرچێ","فير للشعر",2000,15,"dryer","main"]]
@@ -216,12 +227,14 @@ function demoApi(){
       return insert(d,{day:b.day,start_min:b.start_min,dur_min:l.reduce((a,x)=>a+x.dur_min,0),service_ids:l.map(x=>x.id),service_name:l.map(x=>x.name).join(" + "),price:l.reduce((a,x)=>a+x.price,0),customer:b.name,phone:b.phone,source:"web"}).id}),
     mine:async ids=>get().bookings.filter(b=>ids.includes(b.id)&&b.day>=today()),
     cancel:async(i,note)=>edit(d=>{Object.assign(d.bookings.find(b=>b.id===i),{status:"cancelled",note,cancelled_at:new Date().toISOString()})}),
-    cancelled:async t=>get().bookings.filter(b=>b.cancelled_at>t).reverse(),
+    cancelled:async t=>get().bookings.filter(b=>b.cancelled_at>t&&b.note).reverse(),
     upload:b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)}),
-    signedIn:async()=>true,login:async()=>{},logout(){},
+    signedIn:async()=>true,async login(u,p){if(p==="xxxx")throw Error("login")},logout(){},
+    history:async(k,o)=>structuredClone(get().bookings).filter(b=>b.source!=="block"&&(k==="all"||(k==="off")===(b.status==="cancelled"))).sort((a,b)=>(k==="off"?(b.cancelled_at||"")>(a.cancelled_at||""):b.created_at===a.created_at?b.day>a.day:b.created_at>a.created_at)?1:-1).slice(o,o+30),
+    past:async(a,b)=>structuredClone(get().bookings).filter(x=>live(x)&&x.source!=="block"&&x.day>=a&&x.day<=b),email:()=>"demo@demo",username:async()=>get().user||"mohammed",setUsername:async u=>edit(d=>{d.user=u}),setPassword:async()=>{},
     bookings:async(a,b)=>structuredClone(get().bookings).filter(x=>live(x)&&x.day>=a&&x.day<=b).sort((x,y)=>x.day<y.day?-1:x.day>y.day?1:x.start_min-y.start_min),
     fresh:async t=>get().bookings.filter(b=>live(b)&&b.source==="web"&&b.created_at>t),
-    status:async(i,s)=>edit(d=>{d.bookings.find(b=>b.id===i).status=s}),
+    status:async(i,s)=>edit(d=>{const b=d.bookings.find(b=>b.id===i);b.status=s;if(s==="cancelled")b.cancelled_at=new Date().toISOString()}),
     add:async b=>edit(d=>({...insert(d,b)})),
     saveService:async s=>edit(d=>{const o=d.services.find(x=>x.id===s.id);if(o)Object.assign(o,s);else d.services.push({...s,id:Date.now()})}),
     delService:async i=>edit(d=>{d.services=d.services.filter(s=>s.id!==i)}),
