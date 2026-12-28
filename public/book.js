@@ -9,11 +9,10 @@ async function loadMine(){const ids=saved();mine=ids.length?await api.mine(ids):
 function tickets(){return mine.map(b=>`<div class="ticket"><div><small>${t("ژڤانێ تە")}</small><b>${longDay(b.day)}</b><p>${esc(svcNames(b,D))}</p></div><strong>${time(b.start_min)}</strong><button type="button" data-x="${b.id}">${t("ژڤانی هەلوەشینە")}</button></div>`).join("")}
 // بەرگ: وێنە، لۆگۆ، زمان، پەیوەندی و دوگما گرتنێ
 function drawHome(){
-  const s=D.settings,web=u=>/^https:\/\//.test(u||""),l=D.services.filter(x=>x.active).sort((a,b)=>a.sort-b.sort),main=l.filter(x=>(x.category||"main")==="main"),and=lang==="ar"?" و":" و ";document.title=inLang(s);
-  const lines=[...main.slice(2).map(x=>inLang(x)),["kid","groom"].filter(k=>l.some(x=>x.category===k)).map(k=>t(CATS[k])).join(and)].filter(Boolean);
-  $("#home").innerHTML=`<img class="cv" src="img/cover.jpg" alt=""><header>${langSwitch()}<nav>${s.phone?`<a href="tel:${esc(cleanPhone(s.phone))}" aria-label="${t("پەیوەندی")}">${I.tel}</a>`:""}${web(s.map_url)?`<a href="${esc(s.map_url)}" target="_blank" rel="noopener" aria-label="${t("جهـ")}">${I.pin}</a>`:""}${web(s.instagram_url)?`<a href="${esc(s.instagram_url)}" target="_blank" rel="noopener" aria-label="Instagram">${I.insta}</a>`:""}</nav></header>
-  <h1><img src="logo.svg" alt="${esc(inLang(s))}"></h1>
-  <div class="cl"><b>${t(CATS.main)}</b>${lines.map(x=>`<span>${esc(x)}</span>`).join("")}</div>
+  const s=D.settings,web=u=>/^https:\/\//.test(u||"");document.title=inLang(s);
+  $("#home").innerHTML=`<img class="cv" src="img/cover-2.jpg" alt=""><header>${langSwitch()}<nav>${s.phone?`<a href="tel:${esc(cleanPhone(s.phone))}" aria-label="${t("پەیوەندی")}">${I.tel}</a>`:""}${web(s.map_url)?`<a href="${esc(s.map_url)}" target="_blank" rel="noopener" aria-label="${t("جهـ")}">${I.pin}</a>`:""}${web(s.instagram_url)?`<a href="${esc(s.instagram_url)}" target="_blank" rel="noopener" aria-label="Instagram">${I.insta}</a>`:""}</nav></header>
+  <h1 class="vh">${esc(inLang(s))}</h1>
+  <div class="cl"><b>${t("بخێر هاتی")}</b><span>${t("دەمێ ب دلێ خۆ هەلبژێرە،")}<br>${t("كورسیا تە یا ئامادەیە.")}</span></div>
   <button class="btn" data-book>${t("ژڤانەكی بگرە")}</button>`;
 }
 function drawDone(){if(doneB)$("#done").innerHTML=`<div class="page fin"><div class="tick">${I.ok}</div><h1>${t("ژڤانێ تە هاتە گرتن")}</h1><p class="mute">${t("ل دەمێ خۆ وەرە، جهێ تە یێ پاراستیە.")}</p><div class="pass"><img class="logo" src="logo.svg" alt="Mohammed Barbershop"><div class="cut"></div>${doneB.html}</div><button class="btn" data-home>${t("ڤەگەڕە پەرێ سەرەكی")}</button></div>`}
