@@ -48,7 +48,7 @@ create function book(p_services bigint[],p_day date,p_start int,p_name text,p_ph
 declare s record; o public.day_hours; h public.hours; c public.settings; t timestamp:=now() at time zone 'Asia/Baghdad'; e int; r uuid; ph text:=regexp_replace(p_phone,'[^0-9+]','','g');
 begin
   if length(trim(coalesce(p_name,'')))not between 1 and 60 then raise exception 'name'; end if;
-  if ph is null or ph!~'^\+?[0-9]{10,15}$' then raise exception 'phone'; end if;
+  if ph is null or ph!~'^07[3-9][0-9]{8}$' then raise exception 'phone'; end if;
   select count(*) k,count(distinct category) cats,bool_or(solo) solo,sum(dur_min)::int dur_min,sum(price)::int price,string_agg(name,' + ' order by sort,id) name,array_agg(id order by sort,id) ids into s from public.services where id=any(p_services) and active;
   if s.k=0 or s.k<>cardinality(p_services) then raise exception 'service'; end if;
   if s.cats>1 or(s.solo and s.k>1) then raise exception 'mix'; end if;

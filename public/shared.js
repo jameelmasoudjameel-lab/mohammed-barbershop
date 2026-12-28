@@ -9,6 +9,7 @@ const dn=k=>t(["ئێكشەمبی","دووشەمبی","سێشەمبی","چارش�
 const money=v=>`<span class="cash">${n(Number(v||0).toLocaleString("en-US"))} د.ع</span>`;
 const mins=m=>n(m)+" "+t("خولەك");
 const langSwitch=()=>`<div class="lang" role="group" aria-label="Language"><button type="button" data-lang="ku" aria-pressed="${lang==="ku"}">كوردی</button><button type="button" data-lang="ar" aria-pressed="${lang==="ar"}">عربي</button></div>`;
+const langBtn=()=>`<button type="button" class="lbtn" data-lang="${lang==="ku"?"ar":"ku"}">${lang==="ku"?"عربي":"كوردی"}</button>`;
 function applyLang(){document.documentElement.lang=lang==="ar"?"ar":"ku-Arab-IQ";$$("[data-t]").forEach(e=>e.textContent=t(e.dataset.t));$$("[data-langbox]").forEach(e=>e.innerHTML=langSwitch())}
 document.addEventListener("click",e=>{const l=e.target.closest?.("[data-lang]")?.dataset.lang;if(l&&l!==lang){lang=l;try{localStorage.setItem("barber-lang",l)}catch{}applyLang();window.rerender?.()}});
 addEventListener("storage",e=>{if(e.key==="barber-lang"){lang=e.newValue==="ar"?"ar":"ku";applyLang();window.rerender?.()}});
@@ -35,7 +36,10 @@ function ask(text,yes){return new Promise(r=>{const d=document.createElement("di
 let toastT;
 function toast(html,go){$(".toast")?.remove();const b=document.createElement("button");b.className="toast";b.setAttribute("role","status");b.innerHTML=html;b.onclick=()=>{b.remove();go?.()};document.body.append(b);clearTimeout(toastT);toastT=setTimeout(()=>b.remove(),go?12000:4000)}
 
-const ERR={taken:"ئەڤ دەمە نوكە هاتە گرتن. دەمەكێ دی هەلبژێرە.",past:"ئەڤ دەمە یێ بۆری. دەمەكێ دی هەلبژێرە.",closed:"سەرتراشخانە د ڤی دەمی دا یا گرتیە. دەمەكێ دی هەلبژێرە.",phone:"ژمارا موبایلێ یا دروست نینە. نموونە: 07501234567",name:"ناڤێ خۆ بنڤیسە.",many:"ب ڤێ ژمارێ 3 ژڤانێن ڤەكری هەنە. ئێكێ ژ وان هەلوەشینە پاشی یێ نوی بگرە.",service:"ئەڤ خزمەتە نوكە بەردەست نینە.",mix:"ئەڤ خزمەتە پێكڤە ناهێنە گرتن.",login:"(Email) یان (password) یا خەلەتە.",net:"پەیوەندی چێ نەبوو. ئینتەرنێتێ بپشكنە و دوبارە هەول بدە."};
+// ژمارا موبایلێ یا عیراقێ: 07 + 9 ژمارە. ژمارێن دەستكرد (وەك 0750 000 0000 یان 0750 123 4567) ناهێنە وەرگرتن
+const iqPhone=v=>{const p="0"+cleanPhone(v).replace(/^(\+|00)?964/,"").replace(/^0+/,"");if(!/^07[3-9]\d{8}$/.test(p))return"";const b=p.slice(4);
+  return /(\d)\1{4}/.test(b)||"01234567890".includes(b)||"9876543210".includes(b)||new Set(b).size<3?"":p};
+const ERR={fake:"ئەڤ ژمارە یا ڕاستی دیار نابیت. ژمارا خۆ یا موبایلێ بنڤیسە.",taken:"ئەڤ دەمە نوكە هاتە گرتن. دەمەكێ دی هەلبژێرە.",past:"ئەڤ دەمە یێ بۆری. دەمەكێ دی هەلبژێرە.",closed:"سەرتراشخانە د ڤی دەمی دا یا گرتیە. دەمەكێ دی هەلبژێرە.",phone:"ژمارا موبایلێ یا دروست نینە. دڤێت 11 ژمارە بن و ب 07 دەست پێ بكەت.",name:"ناڤێ خۆ بنڤیسە.",many:"ب ڤێ ژمارێ 3 ژڤانێن ڤەكری هەنە. ئێكێ ژ وان هەلوەشینە پاشی یێ نوی بگرە.",service:"ئەڤ خزمەتە نوكە بەردەست نینە.",mix:"ئەڤ خزمەتە پێكڤە ناهێنە گرتن.",login:"(Email) یان (password) یا خەلەتە.",net:"پەیوەندی چێ نەبوو. ئینتەرنێتێ بپشكنە و دوبارە هەول بدە."};
 const errText=e=>t(ERR[e?.message]||ERR.net);
 
 // دەمێن ڤالا یێن ڕۆژەكێ

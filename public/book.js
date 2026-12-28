@@ -12,8 +12,8 @@ let slideAt=0,slideT;
 function drawHome(){
   const s=D.settings,web=u=>/^https:\/\//.test(u||""),l=D.services.filter(x=>x.active).sort((a,b)=>a.sort-b.sort);document.title=inLang(s);
   $("#home").innerHTML=`<div class="bgs" aria-hidden="true">${l.map(x=>`<div>${ART.bg(x.icon)}</div>`).join("")}</div>
-  <header class="htop">${langSwitch()}<div class="hic">${s.phone?`<a href="tel:${esc(cleanPhone(s.phone))}" aria-label="${esc(s.phone)}">${I.tel}</a>`:""}${web(s.map_url)?`<a href="${esc(s.map_url)}" target="_blank" rel="noopener" aria-label="${t("جهێ مە")} (Google Maps)">${I.pin}</a>`:""}${web(s.instagram_url)?`<a href="${esc(s.instagram_url)}" target="_blank" rel="noopener" aria-label="Instagram">${I.insta}</a>`:""}</div></header>
-  <div class="brand"><img src="logo.png" alt="Mohammed Barbershop"><h1>${esc(inLang(s))}</h1></div>
+  <header class="htop"><div class="hbar"><nav>${s.phone?`<a href="tel:${esc(cleanPhone(s.phone))}" aria-label="${esc(s.phone)}">${I.tel}</a>`:""}${web(s.map_url)?`<a href="${esc(s.map_url)}" target="_blank" rel="noopener" aria-label="${t("جهێ مە")} (Google Maps)">${I.pin}</a>`:""}${web(s.instagram_url)?`<a href="${esc(s.instagram_url)}" target="_blank" rel="noopener" aria-label="Instagram">${I.insta}</a>`:""}</nav>${langBtn()}</div>
+  <img src="logo.png" alt="Mohammed Barbershop"><h1><i></i>${esc(inLang(s))}<i></i></h1></header>
   <div class="slider" id="slider" tabindex="0" aria-label="${t("خزمەتێن مە")}">${l.map((x,i)=>`<button data-slide="${i}" data-id="${x.id}" aria-label="${esc(inLang(x))}">${ART.icon(x.icon)}</button>`).join("")}</div>
   <div class="cap2" id="cap"></div><div class="dots" id="dots" aria-hidden="true">${l.map(()=>"<i></i>").join("")}</div>
   <div class="hgo"><button class="btn go" data-book>${t("ژڤانەكی بگرە")}<i>${I.arrow}</i></button></div>`;
