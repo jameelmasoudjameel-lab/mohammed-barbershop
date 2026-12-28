@@ -11,3 +11,4 @@
 4. (Project URL) و (publishable key) د `public/config.js` دا بنڤیسە. (secret key) ل چ جهان دانەنە.
 5. ل (Cloudflare > Workers & Pages) ڤێ (repository)ێ گرێ بدە.
 6. ل داشبۆردی، (ڕێكخستن) ڤەكە و (Telegram) گرێ بدە.
+- پشتی هەر گوهۆڕینەكێ د `public` دا: `python3 version.py`

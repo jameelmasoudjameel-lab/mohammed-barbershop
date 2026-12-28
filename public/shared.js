@@ -10,7 +10,24 @@ const t=k=>{const o=CT.texts?.[k]?.[lang];return o?clean(o):dflt(k,lang)};
 const COLORS=["#cb1b2b","#8a5a12","#1c6b4a","#1d4f91","#5b2a86","#1f1f1f"];
 function setContent(s){CT=s?.content||{};const c=COLORS.includes(CT.color)?CT.color:COLORS[0];document.documentElement.style.setProperty("--red",c)}
 const calm=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
-const swap=f=>{if(!document.startViewTransition||calm())return f();const v=document.startViewTransition(f);v.ready.catch(()=>{});v.finished.catch(()=>{})};
+// گوهۆڕین بێ (flicker): بتنێ ئەو پارچە دهێنە نویكرن یێن گوهۆڕین تێدا هەین
+function morph(el,html){const x=document.createElement("template");x.innerHTML=html;syncKids(el,x.content)}
+function syncKids(a,b){
+  const l=[...b.childNodes];
+  l.forEach((y,i)=>{
+    const k=y.dataset?.k;if(k){const f=[...a.children].find(c=>c.dataset.k===k);if(f&&f!==a.childNodes[i])a.insertBefore(f,a.childNodes[i]||null)}
+    const x=a.childNodes[i];
+    if(!x)a.append(y);
+    else if(x.nodeName!==y.nodeName||x.dataset?.k!==k)x.replaceWith(y);
+    else if(x.nodeType===3){if(x.data!==y.data)x.data=y.data}
+    else if(x.nodeType===1&&!x.isEqualNode(y)){
+      for(const q of[...x.attributes])if(!y.hasAttribute(q.name)&&!(q.name==="open"))x.removeAttribute(q.name);
+      for(const q of y.attributes)if(x.getAttribute(q.name)!==q.value&&!(q.name==="open")){x.setAttribute(q.name,q.value);if(q.name==="value")x.value=q.value}
+      syncKids(x,y)}
+    if(x?.type==="checkbox")x.checked=x.hasAttribute("checked");
+  });
+  while(a.childNodes.length>l.length)a.lastChild.remove();
+}
 const DOW=[0,1,2,3,4,5,6], WEEK=[6,0,1,2,3,4,5];
 const dn=k=>t(["ئێكشەمبی","دووشەمبی","سێشەمبی","چارشەمبی","پێنجشەمبی","ئەینی","شەمبی"][k]);
 const money=v=>`<span class="cash">${n(Number(v||0).toLocaleString("en-US"))} د.ع</span>`;
@@ -129,13 +146,18 @@ function liveApi(){
     const h={apikey:K,"Content-Type":"application/json"};
     if(admin){const t=await token();if(!t)throw Error("session");h.Authorization="Bearer "+t}
     if(prefer)h.Prefer=prefer;
-    let r;try{r=await fetch(U+"/rest/v1/"+path,{method,headers:h,body:body&&JSON.stringify(body)})}catch{throw Error("net")}
-    const t=await r.text(),j=t?JSON.parse(t):null;
+    const go=u=>fetch(u+path,{method,headers:h,body:body&&JSON.stringify(body)});
+    let r;try{r=await go("/api/db/");if(r.status===429||!(r.headers.get("Content-Type")||"json").includes("json"))r=await go(U+"/rest/v1/")}catch{throw Error("net")}
+    const t=await r.text();let j;try{j=t?JSON.parse(t):null}catch{throw Error("net")}
     if(!r.ok)throw Error(j?.code==="23P01"?"taken":j?.message||"net");
     return j;
   }
   const rpc=(f,b)=>q("rpc/"+f,{method:"POST",body:b}),A={admin:true};
   return{
+    async site(admin){
+      try{let r;if(admin){const k=await token();if(!k)throw 0;r=await fetch("/api/site",{headers:{Authorization:"Bearer "+k}})}else{r=await(window.SITE||fetch("/api/site"));window.SITE=null}
+        if(!r?.ok)throw 0;return await r.json()}catch{const[p,busy]=await Promise.all([this.pub(admin),this.busy(today(),addDays(today(),15))]);return{...p,busy}}},
+    hasSession:()=>!!sess(),
     async pub(admin){const o=admin?A:{};const[s,v,h,f,y]=await Promise.all([q("settings?select=*",o),q("services?select=*&order=sort,id",o),q("hours?select=*",o),q("days_off?select=day&day=gte."+today(),o),q("day_hours?select=*&day=gte."+today(),o)]);return{settings:s[0],services:v,hours:h,days:y,off:f.map(x=>x.day)}},
     busy:(a,b)=>rpc("busy_times",{p_from:a,p_to:b}),
     book:b=>rpc("book",{p_services:b.service_ids,p_day:b.day,p_start:b.start_min,p_name:b.name,p_phone:b.phone}),
@@ -150,7 +172,7 @@ function liveApi(){
     bookings:(a,b)=>q(`bookings?select=*&day=gte.${a}&day=lte.${b}&status=neq.cancelled&order=day,start_min`,A),
     fresh:t=>q(`bookings?select=*&source=eq.web&status=neq.cancelled&created_at=gt.${encodeURIComponent(t)}&order=created_at`,A),
     status:(id,status)=>q("bookings?id=eq."+id,{method:"PATCH",body:{status},...A}),
-    add:b=>q("bookings",{method:"POST",body:b,...A}),
+    add:async b=>(await q("bookings",{method:"POST",body:b,prefer:"return=representation",...A}))[0],
     saveService:s=>s.id?q("services?id=eq."+s.id,{method:"PATCH",body:s,...A}):q("services",{method:"POST",body:s,...A}),
     delService:id=>q("services?id=eq."+id,{method:"DELETE",...A}),
     saveHours:h=>q("hours?on_conflict=dow",{method:"POST",body:h,prefer:"resolution=merge-duplicates",...A}),
@@ -186,6 +208,7 @@ function demoApi(){
   const clash=(d,b)=>d.bookings.some(x=>live(x)&&x.day===b.day&&x.start_min<b.start_min+b.dur_min&&b.start_min<x.start_min+x.dur_min);
   const insert=(d,b)=>{if(clash(d,b))throw Error("taken");const r={id:id(),status:"booked",source:"admin",created_at:new Date().toISOString(),...b};d.bookings.push(r);return r};
   return{
+    hasSession:()=>true,site:async()=>{const d=get();return structuredClone({settings:d.settings,services:d.services,hours:d.hours,days:d.days||[],off:d.off,busy:d.bookings.filter(x=>live(x)&&x.day>=today()&&x.day<=addDays(today(),15)).map(({day,start_min,dur_min})=>({day,start_min,dur_min}))})},
     pub:async()=>{const d=get();return{settings:d.settings,services:d.services,hours:d.hours,days:d.days||[],off:d.off}},
     busy:async(a,b)=>get().bookings.filter(x=>live(x)&&x.day>=a&&x.day<=b),
     book:async b=>edit(d=>{const l=d.services.filter(x=>b.service_ids.includes(x.id)&&x.active);if(!l.length||l.length!==b.service_ids.length)throw Error("service");
@@ -196,10 +219,10 @@ function demoApi(){
     cancelled:async t=>get().bookings.filter(b=>b.cancelled_at>t).reverse(),
     upload:b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)}),
     signedIn:async()=>true,login:async()=>{},logout(){},
-    bookings:async(a,b)=>get().bookings.filter(x=>live(x)&&x.day>=a&&x.day<=b).sort((x,y)=>x.day<y.day?-1:x.day>y.day?1:x.start_min-y.start_min),
+    bookings:async(a,b)=>structuredClone(get().bookings).filter(x=>live(x)&&x.day>=a&&x.day<=b).sort((x,y)=>x.day<y.day?-1:x.day>y.day?1:x.start_min-y.start_min),
     fresh:async t=>get().bookings.filter(b=>live(b)&&b.source==="web"&&b.created_at>t),
     status:async(i,s)=>edit(d=>{d.bookings.find(b=>b.id===i).status=s}),
-    add:async b=>edit(d=>{insert(d,b)}),
+    add:async b=>edit(d=>({...insert(d,b)})),
     saveService:async s=>edit(d=>{const o=d.services.find(x=>x.id===s.id);if(o)Object.assign(o,s);else d.services.push({...s,id:Date.now()})}),
     delService:async i=>edit(d=>{d.services=d.services.filter(s=>s.id!==i)}),
     saveHours:async h=>edit(d=>{d.hours=d.hours.map(x=>h.find(y=>y.dow===x.dow)||x)}),
