@@ -166,4 +166,5 @@ setInterval(async()=>{if($("#app").hidden)return;try{
   toast(`<b>${t("ژڤانەكێ نوی")}: ${esc(b.customer)}</b><br>${esc(svcNames(b,D))}، ${dayName(b.day)} ${time(b.start_min)}`,()=>{tab="day";day=b.day;month=day.slice(0,7);render()});
   if("Notification"in window&&Notification.permission==="granted")try{new Notification(t("ژڤانەكێ نوی")+": "+b.customer,{body:`${b.service_name}، ${dayName(b.day)} ${hm(b.start_min)}`,icon:"icon.svg"})}catch{}
   if(tab==="day"&&!dlg.open)render()}catch{}},DEMO?3000:15000);
+applyLang();
 start().catch(e=>{console.error(e);toast(ERR.net)});
