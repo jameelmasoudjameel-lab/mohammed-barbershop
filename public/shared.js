@@ -3,7 +3,14 @@ const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelect
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const n=s=>`<span class="n">${esc(s)}</span>`;
 let lang=(()=>{try{return localStorage.getItem("barber-lang")==="ar"?"ar":"ku"}catch{return"ku"}})();
-const t=k=>lang==="ar"?AR[k]??(console.warn("AR?",k),k):k;
+// CT: ناڤەرۆكا سەرتراش ژ داشبۆردی دگوهۆڕیت: نڤیسین، بەش، وێنێ بەرگی و ڕەنگ
+let CT={};
+const clean=v=>String(v).replace(/[<>&"]/g,""),dflt=(k,l)=>l==="ar"?AR[k]??(console.warn("AR?",k),k):k;
+const t=k=>{const o=CT.texts?.[k]?.[lang];return o?clean(o):dflt(k,lang)};
+const COLORS=["#cb1b2b","#8a5a12","#1c6b4a","#1d4f91","#5b2a86","#1f1f1f"];
+function setContent(s){CT=s?.content||{};const c=COLORS.includes(CT.color)?CT.color:COLORS[0];document.documentElement.style.setProperty("--red",c)}
+const calm=()=>matchMedia("(prefers-reduced-motion:reduce)").matches;
+const swap=f=>{if(!document.startViewTransition||calm())return f();const v=document.startViewTransition(f);v.ready.catch(()=>{});v.finished.catch(()=>{})};
 const DOW=[0,1,2,3,4,5,6], WEEK=[6,0,1,2,3,4,5];
 const dn=k=>t(["ئێكشەمبی","دووشەمبی","سێشەمبی","چارشەمبی","پێنجشەمبی","ئەینی","شەمبی"][k]);
 const money=v=>`<span class="cash">${n(Number(v||0).toLocaleString("en-US"))} د.ع</span>`;
@@ -22,7 +29,7 @@ const nowMin=()=>now().getUTCHours()*60+now().getUTCMinutes();
 const addDays=(d,k)=>{const x=new Date(d+"T00:00:00Z");x.setUTCDate(x.getUTCDate()+k);return x.toISOString().slice(0,10)};
 const dow=d=>new Date(d+"T00:00:00Z").getUTCDay();
 const dm=d=>{const[,m,a]=d.split("-");return +a+"/"+ +m};
-const dayName=d=>d===today()?t("ئەڤرۆ"):d===addDays(today(),1)?t("سوباهی"):dn(dow(d));
+const dayName=d=>d===today()?t("ئەڤرۆ"):d===addDays(today(),1)?t("سوباهی"):d===addDays(today(),2)?t("دوو سوباهی"):dn(dow(d));
 // 12 دەمژمێری؛ ئەو دەمێن د گەل سپێدێ تێكەل دبن ب 24 دەمژمێری دیار دبن (نموونە: 22:00)
 let late=1320;
 const useHours=h=>{const o=h.filter(x=>!x.closed).map(x=>x.open_min);if(o.length)late=Math.min(...o)+720};
@@ -39,7 +46,7 @@ function toast(html,go){$(".toast")?.remove();const b=document.createElement("bu
 // ژمارا موبایلێ یا عیراقێ: 07 + 9 ژمارە. ژمارێن دەستكرد (وەك 0750 000 0000 یان 0750 123 4567) ناهێنە وەرگرتن
 const iqPhone=v=>{const p="0"+cleanPhone(v).replace(/^(\+|00)?964/,"").replace(/^0+/,"");if(!/^07[3-9]\d{8}$/.test(p))return"";const b=p.slice(4);
   return /(\d)\1{4}/.test(b)||"01234567890".includes(b)||"9876543210".includes(b)||new Set(b).size<3?"":p};
-const ERR={fake:"ئەڤ ژمارە یا ڕاستی دیار نابیت. ژمارا خۆ یا موبایلێ بنڤیسە.",taken:"ئەڤ دەمە نوكە هاتە گرتن. دەمەكێ دی هەلبژێرە.",past:"ئەڤ دەمە یێ بۆری. دەمەكێ دی هەلبژێرە.",closed:"سەرتراشخانە د ڤی دەمی دا یا گرتیە. دەمەكێ دی هەلبژێرە.",phone:"ژمارا موبایلێ یا دروست نینە. دڤێت 11 ژمارە بن و ب 07 دەست پێ بكەت.",name:"ناڤێ خۆ بنڤیسە.",many:"ب ڤێ ژمارێ 3 ژڤانێن ڤەكری هەنە. ئێكێ ژ وان هەلوەشینە پاشی یێ نوی بگرە.",service:"ئەڤ خزمەتە نوكە بەردەست نینە.",mix:"ئەڤ خزمەتە پێكڤە ناهێنە گرتن.",login:"(Email) یان (password) یا خەلەتە.",net:"پەیوەندی چێ نەبوو. ئینتەرنێتێ بپشكنە و دوبارە هەول بدە."};
+const ERR={fake:"ئەڤ ژمارە یا ڕاستی دیار نابیت. ژمارا خۆ یا موبایلێ بنڤیسە.",taken:"ئەڤ دەمە نوكە هاتە گرتن. دەمەكێ دی هەلبژێرە.",past:"ئەڤ دەمە یێ بۆری. دەمەكێ دی هەلبژێرە.",closed:"سەرتراشخانە د ڤی دەمی دا یا گرتیە. دەمەكێ دی هەلبژێرە.",phone:"ژمارا موبایلێ یا دروست نینە. دڤێت 11 ژمارە بن و ب 07 دەست پێ بكەت.",name:"ناڤێ خۆ بنڤیسە.",many:"ب ڤێ ژمارێ 3 ژڤانێن ڤەكری هەنە. ئێكێ ژ وان هەلوەشینە پاشی یێ نوی بگرە.",service:"ئەڤ خزمەتە نوكە بەردەست نینە.",note:"ئەگەرێ هەلوەشاندنێ بنڤیسە.",gone:"ئەڤ ژڤانە نوكە ناهێتە هەلوەشاندن.",mix:"ئەڤ خزمەتە پێكڤە ناهێنە گرتن.",login:"(Email) یان (password) یا خەلەتە.",net:"پەیوەندی چێ نەبوو. ئینتەرنێتێ بپشكنە و دوبارە هەول بدە."};
 const errText=e=>t(ERR[e?.message]||ERR.net);
 
 // دەمێن ڤالا یێن ڕۆژەكێ
@@ -48,6 +55,8 @@ function hoursFor(d,day){const w=d.hours.find(x=>x.dow===dow(day)),o=(d.days||[]
 // سەرناڤێ بەشی د گەل هێلا جوداكەر
 const sh=(x,end="")=>`<div class="sh"><h2>${x}</h2><i></i>${end?`<span>${end}</span>`:""}</div>`;
 const CATS={main:"پرچ و رهـ",kid:"زارۆك",groom:"زاڤا"};
+const cats=()=>CT.cats?.length?CT.cats:Object.entries(CATS).map(([id,ku])=>({id,ku,ar:AR[ku]}));
+const catName=c=>esc(lang==="ar"&&c.ar||c.ku),catOf=s=>(cats().find(c=>c.id===(s.category||"main"))||cats()[0]).id;
 function openRanges(day,d,busy,slack=0){
   const h=hoursFor(d,day);
   if(!h||h.closed||d.off.includes(day))return[];
@@ -131,7 +140,9 @@ function liveApi(){
     busy:(a,b)=>rpc("busy_times",{p_from:a,p_to:b}),
     book:b=>rpc("book",{p_services:b.service_ids,p_day:b.day,p_start:b.start_min,p_name:b.name,p_phone:b.phone}),
     mine:ids=>rpc("my_bookings",{p_ids:ids}),
-    cancel:id=>rpc("cancel_booking",{p_id:id}),
+    cancel:(id,note)=>rpc("cancel_booking",note==null?{p_id:id}:{p_id:id,p_note:note}),
+    cancelled:t=>q(`bookings?select=*&status=eq.cancelled&cancelled_at=gt.${encodeURIComponent(t)}&order=cancelled_at.desc&limit=20`,A),
+    async upload(blob){const k=Date.now()+".jpg",r=await fetch(`${U}/storage/v1/object/photos/${k}`,{method:"POST",headers:{apikey:K,Authorization:"Bearer "+await token(),"Content-Type":"image/jpeg","Cache-Control":"max-age=31536000"},body:blob}).catch(()=>{throw Error("net")});if(!r.ok)throw Error("net");return `${U}/storage/v1/object/public/photos/${k}`},
     token,
     signedIn:async()=>{if(!await token())return false;return q("rpc/is_admin",{method:"POST",body:{},admin:true})},
     async login(email,password){let r;try{r=await auth("password",{email,password})}catch{throw Error("net")}if(!r.ok)throw Error("login");keep(await r.json())},
@@ -153,12 +164,12 @@ function liveApi(){
 }
 
 function demoApi(){
-  const KEY="barber-demo-10";
+  const KEY="barber-demo-12";
   const id=()=>crypto.randomUUID?.()||String(Math.random()).slice(2);
   function seed(){
-    const services=[["پرچ","قص شعر",10000,30,"cut","main"],["رهـ","لحية",5000,15,"beard","main"],["پاقژكرنا سەروچاڤا","تنظيف الوجه",10000,30,"face","main"],["قەلەمكرنا پرچ و رهـ","تحديد الشعر واللحية",5000,15,"line","main",true],["پرچێ زارۆكان","قص شعر أطفال",7000,30,"kid","kid"],["خزمەتا زاڤای","تجهيز العريس",50000,90,"groom","groom"]]
+    const services=[["پرچ","قص شعر",10000,30,"cut","main"],["رهـ","لحية",5000,15,"beard","main"],["پاقژكرنا سەروچاڤا","تنظيف الوجه",10000,30,"face","main"],["قەلەمكرنا پرچ و رهـ","تحديد الشعر واللحية",5000,15,"line","main",true],["پرچێ زارۆكان","قص شعر أطفال",7000,30,"kid","kid"],["خزمەتا زاڤای","تجهيز العريس",50000,90,"groom","groom"],["فیركرنا پرچێ","فير للشعر",2000,15,"dryer","main"]]
       .map(([name,name_ar,price,dur_min,icon,category,solo],i)=>({id:i+1,name,name_ar,icon,category,solo:!!solo,note:"",price,dur_min,active:true,sort:i}));
-    const d={settings:{id:1,name:"سەرتراشخانا محەمەد",instagram_url:"https://www.instagram.com/muhammed_a_salih/",name_ar:"حلاقة محمد",tagline_ar:"احجز موعدك وتعال بلا انتظار.",tagline:"دەمێ خۆ بگرە و بێ چاڤەڕێبوون وەرە.",phone:"+964 750 792 3603",address:"",map_url:"https://maps.app.goo.gl/92sYwdF4HN72xZQg7",step_min:15,horizon_days:14},services,
+    const d={settings:{id:1,content:{},name:"سەرتراشخانا محەمەد",instagram_url:"https://www.instagram.com/muhammed_a_salih/",name_ar:"حلاقة محمد",tagline_ar:"احجز موعدك وتعال بلا انتظار.",tagline:"دەمێ خۆ بگرە و بێ چاڤەڕێبوون وەرە.",phone:"+964 750 792 3603",address:"",map_url:"https://maps.app.goo.gl/92sYwdF4HN72xZQg7",step_min:15,horizon_days:14},services,
       hours:[0,1,2,3,4,5,6].map(k=>({dow:k,closed:k===0,open_min:k===5?840:600,close_min:1320,break_start:null,break_end:null})),off:[],bookings:[],telegram:{token:"",chat_id:""}};
     const N=["ئازاد","هەڤال","دلۆڤان","ڕێبەر","شڤان","نەچیر","بەروار","هۆگر","ژیار","سەردار"];let k=7;const R=m=>(k=(k*1103515245+12345)%2147483648,Math.floor(k/65536)%m);
     for(let o=-29;o<=4;o++){const day=addDays(today(),o);if(d.hours[dow(day)].closed)continue;let m=d.hours[dow(day)].open_min+R(3)*30;
@@ -180,8 +191,10 @@ function demoApi(){
     book:async b=>edit(d=>{const l=d.services.filter(x=>b.service_ids.includes(x.id)&&x.active);if(!l.length||l.length!==b.service_ids.length)throw Error("service");
       if(d.bookings.filter(x=>x.status==="booked"&&x.phone===b.phone&&x.day>=today()).length>=3)throw Error("many");
       return insert(d,{day:b.day,start_min:b.start_min,dur_min:l.reduce((a,x)=>a+x.dur_min,0),service_ids:l.map(x=>x.id),service_name:l.map(x=>x.name).join(" + "),price:l.reduce((a,x)=>a+x.price,0),customer:b.name,phone:b.phone,source:"web"}).id}),
-    mine:async ids=>get().bookings.filter(b=>ids.includes(b.id)&&b.status==="booked"&&b.day>=today()),
-    cancel:async i=>edit(d=>{d.bookings.find(b=>b.id===i).status="cancelled"}),
+    mine:async ids=>get().bookings.filter(b=>ids.includes(b.id)&&b.day>=today()),
+    cancel:async(i,note)=>edit(d=>{Object.assign(d.bookings.find(b=>b.id===i),{status:"cancelled",note,cancelled_at:new Date().toISOString()})}),
+    cancelled:async t=>get().bookings.filter(b=>b.cancelled_at>t).reverse(),
+    upload:b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)}),
     signedIn:async()=>true,login:async()=>{},logout(){},
     bookings:async(a,b)=>get().bookings.filter(x=>live(x)&&x.day>=a&&x.day<=b).sort((x,y)=>x.day<y.day?-1:x.day>y.day?1:x.start_min-y.start_min),
     fresh:async t=>get().bookings.filter(b=>live(b)&&b.source==="web"&&b.created_at>t),
