@@ -23,7 +23,7 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 .logo{height:46px;width:auto;filter:invert(1);display:block}
 .ic{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;flex:none}.ic:disabled{opacity:.25}
 .demo{background:var(--ink);color:#fff;text-align:center;font-size:.82rem;padding:calc(.3rem + var(--st)) 1rem .3rem}.demo:not([hidden])~*{--st:0px}
-.bar3{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:.6rem;padding:calc(1rem + var(--st)) 1.1rem .4rem}.bar3>:last-child{justify-self:end}.bar3 h1{font-size:1.25rem}
+.bar3{display:flex;justify-content:space-between;align-items:center;gap:.6rem;padding:calc(1rem + var(--st)) 1.1rem .4rem}.bar3>:last-child{justify-self:end}.bar3 h1{font-size:1.25rem}
 .lang{display:flex;padding:4px;border-radius:99px;background:#e2e2e2}.lang button{min-height:44px;padding:0 1.15rem;border-radius:99px;font-size:1rem;color:#4a4a4a;transition:background .2s,color .2s}.lang [aria-pressed=true]{background:var(--ink);color:#fff;font-weight:700}
 .page{padding:.8rem 1.1rem calc(8.5rem + var(--sb));display:grid;gap:.7rem;align-content:start}
 .fin{animation:in .4s var(--ease)}@keyframes in{from{opacity:.4;transform:translateY(10px)}}
