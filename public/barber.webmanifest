@@ -1,9 +1,9 @@
 {
  "id": "/barber",
- "name": "داشبۆردێ سەرتراشی",
- "short_name": "داشبۆرد",
- "lang": "ku",
- "dir": "rtl",
+ "name": "Mohammed Barber",
+ "short_name": "Mohammed Barber",
+ "lang": "en",
+ "dir": "ltr",
  "start_url": "/barber",
  "scope": "/barber",
  "display": "standalone",
@@ -12,17 +12,17 @@
  "theme_color": "#ffffff",
  "icons": [
   {
-   "src": "/img/barber-192.png?2",
+   "src": "/img/barber-192.png?3",
    "sizes": "192x192",
    "type": "image/png"
   },
   {
-   "src": "/img/barber-512.png?2",
+   "src": "/img/barber-512.png?3",
    "sizes": "512x512",
    "type": "image/png"
   },
   {
-   "src": "/img/barber-mask.png?2",
+   "src": "/img/barber-mask.png?3",
    "sizes": "512x512",
    "type": "image/png",
    "purpose": "maskable"

@@ -1,6 +1,6 @@
 "use strict";
 // ئەپ: ئێكسەر ڤەدبیت و ل دەمێ ئینتەرنێت لاواز ژی كار دكەت. ژڤان و داتا چ جاران ل ڤێرێ ناهێنە پاراستن
-const V="8b6d5ab0",C="shop-"+V,CORE=["/","/barber","/logo.svg","/img/cover-4.webp","/fonts/Rabar_041.woff2","/fonts/Rabar_043.woff2","/fonts/Gilroy-Bold.woff2",...["style.css","config.js","ar.js","shared.js","art.js","flow.js","book.js","admin.js","app.js"].map(f=>"/"+f+"?v="+V)];
+const V="604d6fbd",C="shop-"+V,CORE=["/","/barber","/logo.svg","/img/cover-4.webp","/fonts/Rabar_041.woff2","/fonts/Rabar_043.woff2","/fonts/Gilroy-Bold.woff2",...["style.css","config.js","ar.js","shared.js","art.js","flow.js","book.js","admin.js","app.js"].map(f=>"/"+f+"?v="+V)];
 self.addEventListener("install",e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>Promise.all(CORE.map(u=>c.add(u).catch(()=>{})))))});
 self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener("fetch",e=>{

@@ -15,7 +15,7 @@ async function install(){
     :IOS?[li(shareIcon,"ل دوگما (Share) كلیك بكە. ئەگەر دیار نەبیت، پێشی ل سێ خالان كلیك بكە."),li(plusIcon,"(Add to Home Screen) هەلبژێرە."),li(I.ok,"(Add) لێ بدە. تەمام!")]
     :ANDROID?[li(dotsIcon,"ل سێ خالان ل سەری (یان ل خوارێ) كلیك بكە."),li(plusIcon,"(Install app) یان (Add to Home screen) هەلبژێرە."),li(I.ok,"(Install) لێ بدە. تەمام!")]
     :[li(I.tel,"ڤی لینكی ل سەر مۆبایلێ ڤەكە و ل ڤێ دوگمێ كلیك بكە.")];
-  d.innerHTML=`<div class="stack"><div class="ih"><img src="img/${BARBER?"barber":"app"}-192.png" alt=""><div><h2>${t("بكە ئەپ ل سەر شاشێ")}</h2><p class="mute">${t("بێ (App Store) و بێ پارە")}</p></div></div><ol class="is">${steps.join("")}</ol><button type="button" class="btn">${t("باشە")}</button></div>`;
+  d.innerHTML=`<div class="stack"><div class="ih"><img src="img/${BARBER?"barber":"app"}-192.png?3" alt=""><div><h2>${t("بكە ئەپ ل سەر شاشێ")}</h2><p class="mute">${t("بێ (App Store) و بێ پارە")}</p></div></div><ol class="is">${steps.join("")}</ol><button type="button" class="btn">${t("باشە")}</button></div>`;
   d.onclick=e=>{if(e.target===d||e.target.closest(".btn"))d.close()};d.onclose=()=>{d.remove();if(moved)history.replaceState(null,"",back)};document.body.append(d);d.showModal();
 }
 document.addEventListener("click",e=>{const b=e.target.closest("[data-install],[data-noinstall]");if(!b)return;if("install"in b.dataset)install();else{try{localStorage.setItem("barber-app","1")}catch{}window.rerender?.()}});
