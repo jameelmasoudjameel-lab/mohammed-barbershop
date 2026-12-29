@@ -149,4 +149,12 @@ textarea{display:block;padding:.8rem .95rem;resize:none;font:inherit;color:inher
 .qa{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:.45rem;padding:.4rem 0 0}.qa .btn{height:50px;font-size:.96rem;border-radius:12px}.qa .btn.wht{background:#fff;color:var(--ink)}
 dialog .hrs{padding:0;box-shadow:none;gap:.45rem}.tpp{padding:.7rem!important;background:#f7f7f7;border-radius:18px}.tpp .hr{height:54px;background:#fff}.tpp .hr[aria-pressed=true]{background:var(--red)}.tpp .btn{grid-column:1/-1}
 .tpb{display:flex;align-items:baseline;gap:.5rem;width:100%;height:56px;margin-top:.35rem;padding:0 1.1rem;border-radius:15px;background:var(--paper);align-items:center;border:1.5px solid #0000}.tpb b{font-size:1.25rem;font-weight:800}.tpb small{color:var(--mute);font-weight:500}.tpb.on{border-color:var(--red)}
+/* ئەپ */
+html.standalone{overscroll-behavior-y:none}button,a,summary,.nav,img{-webkit-touch-callout:none;touch-action:manipulation}button,.nav{-webkit-user-select:none;user-select:none}
+html.standalone [data-install]{display:none!important}html.standalone:has(#home[hidden]) body::after{content:"";position:fixed;z-index:60;inset:0 0 auto;height:var(--st);background:#1a1614}
+#home nav button{width:46px;height:46px;display:grid;place-items:center;color:#fff}
+.inst{padding:1.4rem 1.2rem calc(1.2rem + var(--sb))!important}.ih{display:flex;align-items:center;gap:1rem}.ih img,.inb img{width:64px;height:64px;border-radius:15px;flex:none}.is{list-style:none;margin:0;padding:0;display:grid;gap:.6rem}.is li{display:flex;align-items:center;gap:.9rem;background:var(--paper);border-radius:16px;padding:.8rem .95rem;line-height:1.55}.is i{width:44px;height:44px;border-radius:13px;background:#fff;display:grid;place-items:center;flex:none}
+.inb{display:flex;align-items:center;gap:.85rem;background:#fff;border-radius:20px;padding:.75rem .8rem;box-shadow:0 5px 18px #0000000f}.inb img{width:52px;height:52px;border-radius:13px}.inb .g{text-align:start}.inb b{display:block;font-weight:700;font-size:1.05rem;line-height:1.45}.inb small{display:block;font-size:.88rem;color:var(--mute);line-height:1.45}.inb .ic{width:44px;height:44px;flex:none}
+#login>.page>.btn{margin-top:1rem}
+#offl{position:fixed;z-index:70;bottom:calc(84px + var(--sb));left:50%;transform:translateX(-50%);background:var(--red);color:#fff;font-weight:700;border-radius:99px;padding:.35rem 1.2rem}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

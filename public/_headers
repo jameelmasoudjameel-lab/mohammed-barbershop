@@ -2,9 +2,27 @@
   Cache-Control: public, max-age=31536000, immutable
 /fonts/*
   Cache-Control: public, max-age=31536000, immutable
-/*.js
+/admin.js
   Cache-Control: public, max-age=31536000, immutable
-/*.css
+/app.js
+  Cache-Control: public, max-age=31536000, immutable
+/ar.js
+  Cache-Control: public, max-age=31536000, immutable
+/art.js
+  Cache-Control: public, max-age=31536000, immutable
+/book.js
+  Cache-Control: public, max-age=31536000, immutable
+/config.js
+  Cache-Control: public, max-age=31536000, immutable
+/flow.js
+  Cache-Control: public, max-age=31536000, immutable
+/shared.js
+  Cache-Control: public, max-age=31536000, immutable
+/style.css
   Cache-Control: public, max-age=31536000, immutable
 /logo.svg
   Cache-Control: public, max-age=604800
+/sw.js
+  Cache-Control: no-cache
+/*.webmanifest
+  Content-Type: application/manifest+json
