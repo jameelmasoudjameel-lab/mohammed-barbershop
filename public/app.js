@@ -4,7 +4,9 @@ const UA=navigator.userAgent,IOS=/iP(hone|ad|od)/.test(UA)||/Macintosh/.test(UA)
 let ask1=null;
 addEventListener("beforeinstallprompt",e=>{e.preventDefault();ask1=e});
 addEventListener("appinstalled",()=>{ask1=null;if(BARBER)try{localStorage.setItem("barber-app","1")}catch{}$$("dialog.inst").forEach(d=>d.close());toast(t("ئەپ هاتە دانان ل سەر شاشێ"));window.rerender?.()});
-const shareIcon=svg('<path d="M12 15V4M8 7.500 12 3.500l4 4M7 11H5.500v9h13v-9H17"/>'),plusIcon=svg('<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.500v7M8.500 12h7"/>'),dotsIcon=svg('<path d="M12 5.500v.01M12 12v.01M12 18.500v.01" stroke-width="3.500"/>');
+const shareIcon=svg('<path d="M12 15V4M8 7.500 12 3.500l4 4M7 11H5.500v9h13v-9H17"/>'),plusIcon=svg('<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.500v7M8.500 12h7"/>'),dotsIcon=svg('<path d="M12 5.500v.01M12 12v.01M12 18.500v.01" stroke-width="3.500"/>'),hdots=svg('<path d="M5.500 12h.01M12 12h.01M18.500 12h.01" stroke-width="3.500"/>'),moreIcon=svg('<path d="m6 9 6 6 6-6"/>');
+// (iPhone) ڕێ نادەت سایت بخۆ ئەپێ دانیت؛ لەوا پێنگاڤ ل دویڤ وەشانا (Safari) نیشان ددەین
+const SAF=/CriOS|FxiOS|EdgiOS/.test(UA)?0:+(UA.match(/Version\/(\d+)/)||[])[1]||0;
 async function install(){
   if(ask1){const p=ask1;ask1=null;p.prompt();await p.userChoice.catch(()=>{});return}
   // (iPhone): ئەپ و (Safari) بیرا جودا هەنە، لەوا ژڤانێن ڤێ مۆبایلێ د لینكی دا دچنە ئەپێ
@@ -12,10 +14,10 @@ async function install(){
   if(IOS&&!BARBER){const ids=saved().map(b=>b.id).filter(Boolean);if(ids.length){history.replaceState(null,"","/?t="+ids.join(","));moved=true}}
   const li=(i,x)=>`<li><i>${i}</i><span>${t(x)}</span></li>`,d=document.createElement("dialog");d.className="inst";
   const steps=INAPP?[li(dotsIcon,"ڤێ پەرێ د (Safari) یان (Chrome) دا ڤەكە: كلیك ل سێ خالان بكە، پاشی (Open in browser)."),li(plusIcon,"پاشی دوبارە ل ڤێ دوگمێ كلیك بكە.")]
-    :IOS?[li(shareIcon,"ل دوگما (Share) كلیك بكە. ئەگەر دیار نەبیت، پێشی ل سێ خالان كلیك بكە."),li(plusIcon,"(Add to Home Screen) هەلبژێرە."),li(I.ok,"(Add) لێ بدە. تەمام!")]
+    :IOS?[...(SAF>=26?[li(hdots,"ل خوارێ ل سێ خالان كلیك بكە."),li(shareIcon,"(Share) هەلبژێرە.")]:[li(shareIcon,"ل دوگما (Share) كلیك بكە.")]),li(moreIcon,"بەرەڤ خوارێ هەڕە یان (More) ڤەكە."),li(plusIcon,"(Add to Home Screen)، پاشی (Add).")]
     :ANDROID?[li(dotsIcon,"ل سێ خالان ل سەری (یان ل خوارێ) كلیك بكە."),li(plusIcon,"(Install app) یان (Add to Home screen) هەلبژێرە."),li(I.ok,"(Install) لێ بدە. تەمام!")]
     :[li(I.tel,"ڤی لینكی ل سەر مۆبایلێ ڤەكە و ل ڤێ دوگمێ كلیك بكە.")];
-  d.innerHTML=`<div class="stack"><div class="ih"><img src="img/${BARBER?"barber":"app"}-192.png?3" alt=""><div><h2>${t("بكە ئەپ ل سەر شاشێ")}</h2><p class="mute">${t("بێ (App Store) و بێ پارە")}</p></div></div><ol class="is">${steps.join("")}</ol><button type="button" class="btn">${t("باشە")}</button></div>`;
+  d.innerHTML=`<div class="stack"><div class="ih"><img src="img/${BARBER?"barber":"app"}-192.png?3" alt=""><div><h2>${t("بكە ئەپ ل سەر شاشێ")}</h2><p class="mute">${t("بێ (App Store) و بێ پارە")}</p></div></div><ol class="is">${steps.join("")}</ol><button type="button" class="btn${IOS?" soft sm":""}">${t("باشە")}</button>${IOS&&SAF&&!INAPP?`<div class="ptr ${SAF>=26?"r":""}">${svg('<path d="M12 4v15M5.500 12.500 12 19l6.500-6.500"/>')}</div>`:""}</div>`;
   d.onclick=e=>{if(e.target===d||e.target.closest(".btn"))d.close()};d.onclose=()=>{d.remove();if(moved)history.replaceState(null,"",back)};document.body.append(d);d.showModal();
 }
 document.addEventListener("click",e=>{const b=e.target.closest("[data-install],[data-noinstall]");if(!b)return;if("install"in b.dataset)install();else{try{localStorage.setItem("barber-app","1")}catch{}window.rerender?.()}});
